@@ -1,0 +1,533 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>I Love You Rishitama di ❤️</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: black;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+            background: black;
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="heartCanvas"></canvas>
+
+<script>
+
+// =====================================================
+// CANVAS
+// =====================================================
+
+const canvas = document.getElementById("heartCanvas");
+const ctx = canvas.getContext("2d");
+
+
+// =====================================================
+// TEXT
+// =====================================================
+
+const mainText = "I love you Rishitama di";
+const bottomText = "ILY Kuchu Di ❤️";
+
+
+// =====================================================
+// HEART SETTINGS
+// =====================================================
+
+const MIN_SCALE = 11;
+const MAX_SCALE = 16;
+
+const TOTAL_POINTS = 120;
+
+
+// =====================================================
+// CANVAS VARIABLES
+// =====================================================
+
+let width;
+let height;
+let centerX;
+let centerY;
+
+
+// =====================================================
+// RESIZE CANVAS
+// =====================================================
+
+function resizeCanvas() {
+
+    const dpr =
+        window.devicePixelRatio || 1;
+
+    width =
+        window.innerWidth;
+
+    height =
+        window.innerHeight;
+
+    canvas.width =
+        width * dpr;
+
+    canvas.height =
+        height * dpr;
+
+    canvas.style.width =
+        width + "px";
+
+    canvas.style.height =
+        height + "px";
+
+    ctx.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+    );
+
+    centerX =
+        width / 2;
+
+    centerY =
+        height / 2;
+}
+
+
+window.addEventListener(
+    "resize",
+    resizeCanvas
+);
+
+resizeCanvas();
+
+
+// =====================================================
+// RESPONSIVE SCALE
+// =====================================================
+
+function getScaleMultiplier() {
+
+    const smallest =
+        Math.min(
+            width,
+            height
+        );
+
+    return smallest / 600;
+}
+
+
+// =====================================================
+// HEART FORMULA
+// =====================================================
+
+function getHeartPosition(
+    angle,
+    scale
+) {
+
+    const x =
+        16 *
+        (Math.sin(angle) ** 3) *
+        scale;
+
+    const y =
+        (
+            13 * Math.cos(angle)
+            - 5 * Math.cos(2 * angle)
+            - 2 * Math.cos(3 * angle)
+            - Math.cos(4 * angle)
+        ) * scale;
+
+    return {
+        x: x,
+        y: y
+    };
+}
+
+
+// =====================================================
+// ANIMATION VARIABLES
+// =====================================================
+
+let currentScale =
+    MIN_SCALE;
+
+let currentPoint =
+    0;
+
+
+// =====================================================
+// ANIMATION SPEED
+//
+// 1 = medium / smooth
+// 2 = faster
+// 3 = very fast
+// =====================================================
+
+const POINTS_PER_FRAME = 1;
+
+
+// =====================================================
+// DRAW MAIN HEART TEXT
+// =====================================================
+
+function drawText(
+    x,
+    y
+) {
+
+    ctx.save();
+
+    ctx.translate(
+        x,
+        y
+    );
+
+    ctx.textAlign =
+        "center";
+
+    ctx.textBaseline =
+        "middle";
+
+    ctx.font =
+        "bold 8px Arial";
+
+    // Pink text
+
+    ctx.fillStyle =
+        "#ffb6c1";
+
+    ctx.shadowColor =
+        "#ff1493";
+
+    ctx.shadowBlur =
+        12;
+
+    ctx.fillText(
+        mainText,
+        0,
+        0
+    );
+
+    // Small highlight
+
+    ctx.shadowBlur =
+        3;
+
+    ctx.fillStyle =
+        "rgba(255,255,255,0.35)";
+
+    ctx.fillText(
+        mainText,
+        0,
+        0
+    );
+
+    ctx.restore();
+}
+
+
+// =====================================================
+// DRAW HEART POINT
+// =====================================================
+
+function drawPoint(
+    scale,
+    i
+) {
+
+    const angle =
+        i *
+        (Math.PI * 2) /
+        TOTAL_POINTS;
+
+    const heart =
+        getHeartPosition(
+            angle,
+            scale
+        );
+
+    const multiplier =
+        getScaleMultiplier();
+
+    const x =
+        centerX +
+        heart.x *
+        multiplier;
+
+    const y =
+        centerY -
+        heart.y *
+        multiplier;
+
+    drawText(
+        x,
+        y
+    );
+}
+
+
+// =====================================================
+// DRAW BOTTOM TEXT
+//
+// Simple cursive.
+// NO glow.
+// NO shadow.
+// NO highlight.
+// =====================================================
+
+function drawBottomText() {
+
+    const multiplier =
+        getScaleMultiplier();
+
+    ctx.save();
+
+    ctx.textAlign =
+        "center";
+
+    ctx.textBaseline =
+        "middle";
+
+    const fontSize =
+        Math.max(
+            18,
+            Math.min(
+                30,
+                26 * multiplier
+            )
+        );
+
+    // Standard cursive font
+
+    ctx.font =
+        `italic ${fontSize}px "Brush Script MT", "Segoe Script", cursive`;
+
+    // Simple pink text
+
+    ctx.fillStyle =
+        "#ffb6c1";
+
+    // Completely remove glow
+
+    ctx.shadowBlur =
+        0;
+
+    ctx.shadowColor =
+        "transparent";
+
+    ctx.fillText(
+        bottomText,
+        centerX,
+        centerY +
+        (230 * multiplier)
+    );
+
+    ctx.restore();
+}
+
+
+// =====================================================
+// CLEAR CANVAS
+// =====================================================
+
+function clearCanvas() {
+
+    const dpr =
+        window.devicePixelRatio || 1;
+
+    ctx.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+    );
+
+    ctx.fillStyle =
+        "black";
+
+    ctx.fillRect(
+        0,
+        0,
+        width,
+        height
+    );
+}
+
+
+// =====================================================
+// RESET ANIMATION
+// =====================================================
+
+function resetAnimation() {
+
+    currentScale =
+        MIN_SCALE;
+
+    currentPoint =
+        0;
+
+    clearCanvas();
+}
+
+
+// =====================================================
+// ANIMATION
+// =====================================================
+
+let lastTime = 0;
+
+let waitingForRestart =
+    false;
+
+
+function animate(time) {
+
+    if (!lastTime) {
+
+        lastTime =
+            time;
+    }
+
+    const elapsed =
+        time -
+        lastTime;
+
+
+    // Approximately 60 FPS
+
+    if (
+        elapsed >= 16 &&
+        !waitingForRestart
+    ) {
+
+        for (
+            let n = 0;
+            n < POINTS_PER_FRAME;
+            n++
+        ) {
+
+            drawPoint(
+                currentScale,
+                currentPoint
+            );
+
+            currentPoint++;
+
+
+            // -------------------------------------
+            // Finished one heart layer
+            // -------------------------------------
+
+            if (
+                currentPoint >=
+                TOTAL_POINTS
+            ) {
+
+                currentPoint =
+                    0;
+
+                currentScale++;
+
+
+                // ---------------------------------
+                // Finished complete animation
+                // ---------------------------------
+
+                if (
+                    currentScale >
+                    MAX_SCALE
+                ) {
+
+                    waitingForRestart =
+                        true;
+
+
+                    // Keep final heart visible
+                    // for 1.8 seconds
+
+                    setTimeout(
+                        () => {
+
+                            resetAnimation();
+
+                            waitingForRestart =
+                                false;
+
+                        },
+                        1800
+                    );
+
+                    break;
+                }
+            }
+        }
+
+        lastTime =
+            time;
+    }
+
+
+    // ---------------------------------------------
+    // Bottom text
+    // ---------------------------------------------
+
+    if (
+        !waitingForRestart
+    ) {
+
+        drawBottomText();
+    }
+
+
+    requestAnimationFrame(
+        animate
+    );
+}
+
+
+// =====================================================
+// START
+// =====================================================
+
+clearCanvas();
+
+requestAnimationFrame(
+    animate
+);
+
+</script>
+
+</body>
+</html>
